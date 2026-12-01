@@ -15,6 +15,8 @@ _pibox() {
         '--unsafe-enable-aws[mount ~/.aws into the container]' \
         '--unsafe-enable-kube[mount ~/.kube into the container]' \
         '--unsafe-enable-gcx[mount ~/.config/gcx into the container]' \
+        '--unsafe-enable-gh[mount ~/.config/gh into the container]' \
+        '--unsafe-enable-glab[mount ~/.config/glab-cli into the container]' \
         '--unsafe-host-wayland[mount the Wayland socket into the container]' \
         '--unsafe-host-net[share the host network namespace]' \
         '(-)--[forward remaining args to the agent]:: :_default'

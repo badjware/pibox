@@ -10,7 +10,7 @@ RUN pacman -Syu --noconfirm --needed \
         ncurses \
         ca-certificates curl \
         docker docker-compose docker-buildx \
-        kubectl aws-cli-v2
+        kubectl aws-cli-v2 github-cli glab
 
 ENV EDITOR=vim
 # camoufox/node_modules exposes the playwright-core copy that camoufox ships

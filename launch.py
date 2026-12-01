@@ -109,6 +109,8 @@ def parse_args(argv):
     p.add_argument("--unsafe-enable-aws", action="store_true", help="mount ~/.aws into the container")
     p.add_argument("--unsafe-enable-kube", action="store_true", help="mount ~/.kube into the container")
     p.add_argument("--unsafe-enable-gcx", action="store_true", help="mount ~/.config/gcx into the container")
+    p.add_argument("--unsafe-enable-gh", action="store_true", help="mount ~/.config/gh into the container")
+    p.add_argument("--unsafe-enable-glab", action="store_true", help="mount ~/.config/glab-cli into the container")
     p.add_argument("--unsafe-host-wayland", action="store_true", help="mount the Wayland socket into the container")
     p.add_argument("--unsafe-host-net", action="store_true", help="share the host network namespace")
     p.add_argument("--sac-moe-patience", action="store_true", help=argparse.SUPPRESS)
@@ -342,6 +344,10 @@ def main():
         confirm("--unsafe-enable-kube mounts ~/.kube into the container", skip)
     if opts.unsafe_enable_gcx:
         confirm("--unsafe-enable-gcx mounts ~/.config/gcx into the container", skip)
+    if opts.unsafe_enable_gh:
+        confirm("--unsafe-enable-gh mounts ~/.config/gh into the container", skip)
+    if opts.unsafe_enable_glab:
+        confirm("--unsafe-enable-glab mounts ~/.config/glab-cli into the container", skip)
     if opts.unsafe_host_wayland:
         confirm("--unsafe-host-wayland mounts the Wayland socket into the container", skip)
         if not os.environ.get("WAYLAND_DISPLAY"):
@@ -427,6 +433,10 @@ def main():
         add_default(HOME / ".kube", f"{container_home}/.kube", "ro")
     if opts.unsafe_enable_gcx:
         add_default(HOME / ".config/gcx", f"{container_home}/.config/gcx", "ro")
+    if opts.unsafe_enable_gh:
+        add_default(HOME / ".config/gh", f"{container_home}/.config/gh", "ro")
+    if opts.unsafe_enable_glab:
+        add_default(HOME / ".config/glab-cli", f"{container_home}/.config/glab-cli", "ro")
     if opts.unsafe_host_wayland:
         volumes[str(wayland_socket)] = f"{wayland_socket}:{wayland_socket}:rw"
     for dest, spec in user_volumes:

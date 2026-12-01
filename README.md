@@ -66,6 +66,8 @@ alias claudebox='/path/to/pibox/launch.py --harness claude'
 | `--unsafe-enable-aws`                   |       | Mount `~/.aws` into the container.                                                                                            |
 | `--unsafe-enable-kube`                  |       | Mount `~/.kube` into the container.                                                                                           |
 | `--unsafe-enable-gcx`                   |       | Mount `~/.config/gcx` into the container.                                                                                     |
+| `--unsafe-enable-gh`                    |       | Mount `~/.config/gh` into the container.                                                                                      |
+| `--unsafe-enable-glab`                  |       | Mount `~/.config/glab-cli` into the container.                                                                                |
 | `--unsafe-host-wayland`                 |       | Mount the Wayland socket into the container and forward Wayland environment variables.                                        |
 | `--unsafe-host-net`                     |       | Share the host network namespace.                                                                                             |
 | `--read-only`                           | `-r`  | Mount the working directory read-only. It is always read-only from `$HOME`, unless a `--volume` for `$HOME` is given.         |
@@ -161,7 +163,7 @@ The container ships with a set of tools suited to a coding agent:
 - `node`, `python` (Python 3), `go`, `gcc`, `make`
 - `fd`, `rg`, `jq`, `yq`, `bc`, `zip`, `unzip`, `diffutils`, `curl`
 - `docker` + `docker compose`
-- `kubectl`, `aws` (aws-cli), `gcx` (Grafana CLI)
+- `kubectl`, `aws` (aws-cli), `gcx` (Grafana CLI), `gh` (GitHub CLI), `glab` (GitLab CLI)
 - `camoufox` (Firefox-based browser and Node module), `wl-clipboard`, `trafilatura`
 
 Tools deliberately **not** installed: `sudo`, `ssh`, `scp`, `wget`.

@@ -27,7 +27,7 @@ completions/_pibox                  # zsh completion
 
 `launch.py` keeps a volume table keyed by container destination (defaults < user `--volume` < workdir; a later entry for the same destination wins) and passes it to `docker run -v`.
 
-- `launch.py` creates no file or directory on the host. A default mount whose host path does not exist is skipped, so Docker does not create it as root. This includes `~/.pi`, `~/.claude`, `~/.claude.json`, `~/.gitconfig`, and the `--unsafe-enable-aws/kube/gcx` directories.
+- `launch.py` creates no file or directory on the host. A default mount whose host path does not exist is skipped, so Docker does not create it as root. This includes `~/.pi`, `~/.claude`, `~/.claude.json`, `~/.gitconfig`, and the `--unsafe-enable-aws/kube/gcx/gh/glab` directories.
 - When launched from `$HOME`, the workdir is read-only unless a `--volume` for `$HOME` is given.
 - `--read-only` applies to the workdir only.
 - The container is named after the workdir, like the user's tmux sessions: `home` for `$HOME`, else the directory name lowercased with characters outside `[a-z0-9-]` replaced by `-`, then `-2`, `-3`, ... when `docker ps -a` already has the name.
@@ -44,6 +44,8 @@ completions/_pibox                  # zsh completion
 | `--unsafe-enable-aws` | (none, intentional) | mount `~/.aws` into the container (awscli is pre-installed) |
 | `--unsafe-enable-kube` | (none, intentional) | mount `~/.kube` into the container (kubectl is pre-installed) |
 | `--unsafe-enable-gcx` | (none, intentional) | mount `~/.config/gcx` into the container (gcx is pre-installed) |
+| `--unsafe-enable-gh` | (none, intentional) | mount `~/.config/gh` into the container (gh is pre-installed) |
+| `--unsafe-enable-glab` | (none, intentional) | mount `~/.config/glab-cli` into the container (glab is pre-installed) |
 | `--unsafe-host-wayland` | (none, intentional) | mount the Wayland socket into the container and forward Wayland env vars |
 | `--unsafe-host-net` | (none, intentional) | share the host network namespace (`--network=host`) |
 | `--read-only` | `-r` | mount the workdir read-only |
