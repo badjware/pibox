@@ -64,6 +64,8 @@ mkdir -p "$home/.local/share/docker"
 chown "$HOST_UID:$HOST_GID" "$home" "$home/.local" "$home/.local/share" "$home/.local/share/docker" \
     "$XDG_RUNTIME_DIR" "$DOCKER_DATA_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
+# containers that bind-mount /var/run/docker.sock resolve it in this container
+ln -sf "$XDG_RUNTIME_DIR/docker.sock" /run/docker.sock
 # without arguments, the image entrypoint also listens on TCP
 exec su -s /bin/sh "$user" -c \
     "exec dockerd-entrypoint.sh dockerd --host=unix://$XDG_RUNTIME_DIR/docker.sock --data-root=$DOCKER_DATA_DIR"
