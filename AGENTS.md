@@ -97,6 +97,8 @@ When adding new unsafe options, always add a call to the `confirm` helper to pro
 
 Build order when using `--build`: `Dockerfile.base` → `Dockerfile.<harness>`. `pi-web` inherits from `pibox:pi`, so `Dockerfile.pi` is built in between.
 
+Image size: `Dockerfile.base` builds gcx in a `golang` stage and copies the docker CLI and its compose and buildx plugins from `docker:cli`, so the image has no Go toolchain and no docker daemon. Caches (pacman, npm) are cleaned in the same `RUN` that fills them, because a later layer cannot shrink an earlier one. `pacman -Scc --noconfirm` keeps the cache (the default answer is "no"), so the build uses `yes | pacman -Scc`.
+
 ### pi-web
 
 `pi-web` runs [Pi Web](https://github.com/agegr/pi-web) (`@agegr/pi-web`). `common/entrypoint.sh` execs `pi-web` on `0.0.0.0:30141` (set through `PI_WEB_HOSTNAME` and `PORT`). `launch.py` publishes `127.0.0.1:${PIBOX_PI_WEB_PORT:-30141}:30141` unless any `--port` is given, in which case only the user's ports are published. With `--unsafe-host-net`, it sets `PI_WEB_HOSTNAME=127.0.0.1` and `PORT=${PIBOX_PI_WEB_PORT:-30141}` instead, since there is no port mapping. Pi Web keeps its state in `~/.pi/agent`, so it needs no extra mounts. `Dockerfile.pi-web` sets `PI_WEB_NO_OPEN=1`.
@@ -105,7 +107,7 @@ Build order when using `--build`: `Dockerfile.base` → `Dockerfile.<harness>`. 
 
 `Dockerfile.base` installs Camoufox (Firefox-based) through the npm package `camoufox`. npm installs its `playwright-core` peer dependency inside `camoufox/node_modules`. At build time, `camoufox fetch` runs with `XDG_CACHE_HOME=/opt`, so the browser and the fingerprint model ship in the image at `/opt/camoufox` and match `CAMOUFOX_VERSION`. `/opt/camoufox/browser` is a symlink to the fetched build. `CAMOUFOX_EXECUTABLE_PATH` and `CAMOUFOX_FPGEN_DATA` point to it, so Camoufox does not download anything at launch. The build deletes the GeoIP database, because Camoufox only reads it from `~/.cache/camoufox` (the `pibox-cache` volume), where it downloads on first use with `geoip: true`.
 
-Chromium uses the same `playwright-core` copy, so the image has one Playwright version. `NODE_PATH` includes `/usr/lib/node_modules/camoufox/node_modules`, so scripts can `require("playwright-core")`. This also exposes the other camoufox dependencies. At build time, `playwright-core install chromium` downloads the Chromium build (and its headless shell) that matches this Playwright version into `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright`. The build links its binary to `/usr/local/bin/chromium`, so tools that look for a `chromium` command (such as the host's browser skill) find it. A `CAMOUFOX_VERSION` bump can change the Playwright version, and with it the Chromium version.
+Chromium uses the same `playwright-core` copy, so the image has one Playwright version. `NODE_PATH` includes `/usr/lib/node_modules/camoufox/node_modules`, so scripts can `require("playwright-core")`. This also exposes the other camoufox dependencies. At build time, `playwright-core install chromium` downloads the Chromium build (without its headless shell, `--no-shell`, so headless launches need `channel: "chromium"`) that matches this Playwright version into `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright`. The build links its binary to `/usr/local/bin/chromium`, so tools that look for a `chromium` command (such as the host's browser skill) find it. A `CAMOUFOX_VERSION` bump can change the Playwright version, and with it the Chromium version.
 
 ## common/image_AGENTS.md
 

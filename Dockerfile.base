@@ -1,16 +1,27 @@
+# gcx (Grafana CLI): built in its own stage so the Go toolchain stays out of the image
+FROM golang:latest AS gcx
+ARG GCX_VERSION=1.8.0
+RUN CGO_ENABLED=0 GOBIN=/out go install github.com/grafana/gcx/cmd/gcx@v${GCX_VERSION}
+
 FROM archlinux:latest
 
 ARG CAMOUFOX_VERSION=0.5.9
 ARG TRAFILATURA_VERSION=2.4.0
-ARG GCX_VERSION=1.8.0
 
+# `yes |`: with --noconfirm, `pacman -Scc` keeps the package cache
 RUN pacman -Syu --noconfirm --needed \
-        nodejs npm python python-pipx python-filelock go gcc fd ripgrep jq yq bc zip unzip git vim tmux make diffutils \
+        nodejs npm python python-pipx python-filelock gcc fd ripgrep jq yq bc zip unzip git vim tmux make diffutils \
         gtk3 dbus-glib libxt nss alsa-lib wl-clipboard \
         ncurses \
         ca-certificates curl \
-        docker docker-compose docker-buildx \
-        kubectl aws-cli-v2 github-cli glab
+        kubectl aws-cli-v2 github-cli glab \
+    && { pacman -Rns --noconfirm sudo openssh 2>/dev/null || true; } \
+    && yes | pacman -Scc
+
+# docker CLI only: the daemon runs in the sidecar (DOCKER_HOST)
+COPY --from=docker:cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins /usr/local/libexec/docker/cli-plugins
+RUN ln -s /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/bin/docker-compose
 
 ENV EDITOR=vim
 # camoufox/node_modules exposes the playwright-core copy that camoufox ships
@@ -26,24 +37,20 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
     npm install -g camoufox@${CAMOUFOX_VERSION} \
     && XDG_CACHE_HOME=/opt camoufox fetch \
     && ln -s /opt/camoufox/browsers/official/* /opt/camoufox/browser \
-    && rm -rf /opt/camoufox/geoip
+    && rm -rf /opt/camoufox/geoip \
+    && npm cache clean --force
 
 # chromium: driven by the playwright-core copy that camoufox ships,
-# so the browser matches its Playwright version; linked as `chromium` on PATH
+# so the browser matches its Playwright version; linked as `chromium` on PATH.
+# No headless shell: headless launches need `channel: "chromium"`
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-RUN node /usr/lib/node_modules/camoufox/node_modules/playwright-core/cli.js install chromium \
+RUN node /usr/lib/node_modules/camoufox/node_modules/playwright-core/cli.js install --no-shell chromium \
     && ln -s /opt/playwright/chromium-*/chrome-linux64/chrome /usr/local/bin/chromium
 
 # trafilatura
 RUN pipx install trafilatura==${TRAFILATURA_VERSION}
 
-# gcx (Grafana CLI)
-RUN GOPATH=/tmp/go GOBIN=/usr/local/bin go install github.com/grafana/gcx/cmd/gcx@v${GCX_VERSION} \
-    && rm -rf /tmp/go /root/.cache/go-build
-
-# cleanup
-RUN pacman -Rns --noconfirm sudo openssh 2>/dev/null || true \
-    && pacman -Scc --noconfirm
+COPY --from=gcx /out/gcx /usr/local/bin/gcx
 
 COPY common/image_AGENTS.md /AGENTS.md
 COPY common/entrypoint.sh /entrypoint.sh

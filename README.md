@@ -160,11 +160,11 @@ autoload -U compinit && compinit
 The container ships with a set of tools suited to a coding agent:
 
 - `git`, `vim` (as `$EDITOR`), `tmux`
-- `node`, `python` (Python 3), `go`, `gcc`, `make`
+- `node`, `python` (Python 3), `gcc`, `make`
 - `fd`, `rg`, `jq`, `yq`, `bc`, `zip`, `unzip`, `diffutils`, `curl`
-- `docker` + `docker compose`
+- `docker` CLI + `docker compose` + `docker buildx` (the daemon needs `--unsafe-enable-docker`)
 - `kubectl`, `aws` (aws-cli), `gcx` (Grafana CLI), `gh` (GitHub CLI), `glab` (GitLab CLI)
-- `camoufox` (Firefox-based browser and Node module), `wl-clipboard`, `trafilatura`
+- `camoufox` (Firefox-based browser and Node module), `chromium`, `wl-clipboard`, `trafilatura`
 
 Tools deliberately **not** installed: `sudo`, `ssh`, `scp`, `wget`.
 

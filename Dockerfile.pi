@@ -5,4 +5,5 @@ ARG PI_CODING_AGENT_VERSION=1.8.0
 
 RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
     npm install -g \
-        @earendil-works/pi-coding-agent@${PI_CODING_AGENT_VERSION}
+        @earendil-works/pi-coding-agent@${PI_CODING_AGENT_VERSION} \
+    && npm cache clean --force
