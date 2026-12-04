@@ -350,14 +350,17 @@ def main():
         confirm("--unsafe-enable-gh mounts ~/.config/gh into the container", skip)
     if opts.unsafe_enable_glab:
         confirm("--unsafe-enable-glab mounts ~/.config/glab-cli into the container", skip)
+    wayland_socket = None
     if opts.unsafe_host_wayland:
         confirm("--unsafe-host-wayland mounts the Wayland socket into the container", skip)
-        if not os.environ.get("WAYLAND_DISPLAY"):
-            die("--unsafe-host-wayland requires WAYLAND_DISPLAY to be set")
         runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{HOST_UID}"
-        wayland_socket = Path(runtime_dir) / os.environ["WAYLAND_DISPLAY"]
-        if not wayland_socket.is_socket():
-            die(f"Wayland socket not found: {wayland_socket}")
+        socket = Path(runtime_dir) / os.environ.get("WAYLAND_DISPLAY", "")
+        if not os.environ.get("WAYLAND_DISPLAY"):
+            print("pibox: warning: WAYLAND_DISPLAY is not set, launching without Wayland", file=sys.stderr)
+        elif not socket.is_socket():
+            print(f"pibox: warning: Wayland socket not found: {socket}, launching without Wayland", file=sys.stderr)
+        else:
+            wayland_socket = socket
     if opts.unsafe_host_net:
         confirm("--unsafe-host-net shares the host network namespace", skip)
         if opts.port:
@@ -397,7 +400,7 @@ def main():
             env["PORT"] = os.environ.get("PIBOX_PI_WEB_PORT") or PI_WEB_PORT
         elif not opts.port:
             args += ["-p", f"127.0.0.1:{os.environ.get('PIBOX_PI_WEB_PORT') or PI_WEB_PORT}:{PI_WEB_PORT}"]
-    if opts.unsafe_host_wayland:
+    if wayland_socket:
         env["XDG_RUNTIME_DIR"] = runtime_dir
         env["WAYLAND_DISPLAY"] = os.environ["WAYLAND_DISPLAY"]
         env["XDG_SESSION_TYPE"] = "wayland"
@@ -439,7 +442,7 @@ def main():
         add_default(HOME / ".config/gh", f"{container_home}/.config/gh", "ro")
     if opts.unsafe_enable_glab:
         add_default(HOME / ".config/glab-cli", f"{container_home}/.config/glab-cli", "ro")
-    if opts.unsafe_host_wayland:
+    if wayland_socket:
         volumes[str(wayland_socket)] = f"{wayland_socket}:{wayland_socket}:rw"
     for dest, spec in user_volumes:
         volumes[dest] = spec

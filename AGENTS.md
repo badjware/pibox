@@ -46,7 +46,7 @@ completions/_pibox                  # zsh completion
 | `--unsafe-enable-gcx` | (none, intentional) | mount `~/.config/gcx` into the container (gcx is pre-installed) |
 | `--unsafe-enable-gh` | (none, intentional) | mount `~/.config/gh` into the container (gh is pre-installed) |
 | `--unsafe-enable-glab` | (none, intentional) | mount `~/.config/glab-cli` into the container (glab is pre-installed) |
-| `--unsafe-host-wayland` | (none, intentional) | mount the Wayland socket into the container and forward Wayland env vars |
+| `--unsafe-host-wayland` | (none, intentional) | mount the Wayland socket into the container and forward Wayland env vars (warns and launches without Wayland when no socket is found) |
 | `--unsafe-host-net` | (none, intentional) | share the host network namespace (`--network=host`) |
 | `--read-only` | `-r` | mount the workdir read-only |
 | `--volume` | `-v` | bind-mount an extra volume (repeatable; same syntax as `docker run -v`, except `PATH` or `PATH:ro\|rw` bind-mounts `PATH` at the same absolute path) |
