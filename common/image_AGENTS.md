@@ -23,4 +23,4 @@ When the user enables it, `WAYLAND_DISPLAY` is set and graphical programs such a
 ## Browser
 Camoufox, a Firefox-based browser, is installed with its Node module (`require("camoufox")`). `Camoufox()` returns a Playwright `Browser`. The browser is in `/opt/camoufox`, and `CAMOUFOX_EXECUTABLE_PATH` points to it. Do not run `camoufox fetch`.
 
-Chromium is also installed. Use it with `require("playwright-core").chromium.launch({ channel: "chromium" })`. Without `channel`, headless launches look for the Playwright headless shell, which is not installed. It is in `/opt/playwright` (`PLAYWRIGHT_BROWSERS_PATH`), and the `chromium` command on `PATH` runs it.
+Chromium is also installed, in `/opt/playwright` (`PLAYWRIGHT_BROWSERS_PATH`). Headless mode is not allowed, so Chromium runs on the host display and needs `WAYLAND_DISPLAY`. Use it with `require("playwright-core").chromium.launch({ headless: false })`, or with the `chromium` command on `PATH`. A headless launch fails. Playwright reports either "chromium: headless mode is not allowed" or a missing headless shell. Do not install the headless shell. Use Camoufox for headless work.

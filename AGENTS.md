@@ -17,6 +17,8 @@ Dockerfile.pi-web                   # extends pi; installs @agegr/pi-web
 common/
   image_AGENTS.md                   # AGENTS.md baked into the image at /AGENTS.md (and /CLAUDE.md for claude)
   entrypoint.sh                     # container entrypoint
+  chromium                          # `chromium` wrapper on PATH: refuses headless mode
+  chrome-policies/pibox.json        # Chromium managed policies
 contrib/systemd/                    # pi-web user units
 completions/_pibox                  # zsh completion
 ```
@@ -114,7 +116,9 @@ Image size: `Dockerfile.base` builds gcx in a `golang` stage and copies the dock
 
 `Dockerfile.base` installs Camoufox (Firefox-based) through the npm package `camoufox`. npm installs its `playwright-core` peer dependency inside `camoufox/node_modules`. At build time, `camoufox fetch` runs with `XDG_CACHE_HOME=/opt`, so the browser and the fingerprint model ship in the image at `/opt/camoufox` and match `CAMOUFOX_VERSION`. `/opt/camoufox/browser` is a symlink to the fetched build. `CAMOUFOX_EXECUTABLE_PATH` and `CAMOUFOX_FPGEN_DATA` point to it, so Camoufox does not download anything at launch. The build deletes the GeoIP database, because Camoufox only reads it from `~/.cache/camoufox` (the `pibox-cache` volume), where it downloads on first use with `geoip: true`.
 
-Chromium uses the same `playwright-core` copy, so the image has one Playwright version. `NODE_PATH` includes `/usr/lib/node_modules/camoufox/node_modules`, so scripts can `require("playwright-core")`. This also exposes the other camoufox dependencies. At build time, `playwright-core install chromium` downloads the Chromium build (without its headless shell, `--no-shell`, so headless launches need `channel: "chromium"`) that matches this Playwright version into `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright`. The build links its binary to `/usr/local/bin/chromium`, so tools that look for a `chromium` command (such as the host's browser skill) find it. A `CAMOUFOX_VERSION` bump can change the Playwright version, and with it the Chromium version.
+Chromium uses the same `playwright-core` copy, so the image has one Playwright version. `NODE_PATH` includes `/usr/lib/node_modules/camoufox/node_modules`, so scripts can `require("playwright-core")`. This also exposes the other camoufox dependencies. At build time, `playwright-core install chromium` downloads the Chromium build (without its headless shell, `--no-shell`) that matches this Playwright version into `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright`.
+
+Headless Chromium is not allowed; Camoufox may run headless. `common/chromium` is installed as `/usr/local/bin/chromium`, so tools that look for a `chromium` command (such as the host's browser skill) find it. The wrapper exits with an error on `--headless`, adds Wayland and container flags (`--ozone-platform=wayland`, `--no-sandbox`, ...), and passes `CHROME_USER_AGENT` as `--user-agent` unless the caller gives one. The build renames the real binary `chrome-linux64/chrome` to `chromium-real` and replaces it with a symlink to the wrapper, because Playwright launches `chrome-linux64/chrome` directly. The wrapper runs `chromium-real` through the glob `/opt/playwright/chromium-*/...`. This is a guard, not a security boundary: an agent can still run `chromium-real` directly. `common/chrome-policies/pibox.json` goes to `/etc/opt/chrome_for_testing/policies/managed/` (the Playwright build is Chrome for Testing) and turns off the password manager and autofill. A `CAMOUFOX_VERSION` bump can change the Playwright version, and with it the Chromium version.
 
 ## common/image_AGENTS.md
 
