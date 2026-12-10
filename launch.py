@@ -106,8 +106,11 @@ def parse_args(argv):
     p.add_argument("-p", "--port", action="append", default=[],
                    help="publish a container port (repeatable; Docker -p syntax); "
                         f"pi-web listens on {PI_WEB_PORT}; default 127.0.0.1:{PI_WEB_PORT}:{PI_WEB_PORT}")
-    p.add_argument("--unsafe-enable-docker", action="store_true",
-                   help="start a rootless Docker daemon in a privileged sidecar container")
+    docker = p.add_mutually_exclusive_group()
+    docker.add_argument("--unsafe-enable-docker", action="store_true",
+                        help="start a rootless Docker daemon in a privileged sidecar container")
+    docker.add_argument("--unsafe-host-docker", action="store_true",
+                        help="mount the host Docker socket into the container")
     p.add_argument("--unsafe-enable-aws", action="store_true", help="mount ~/.aws into the container")
     p.add_argument("--unsafe-enable-kube", action="store_true", help="mount ~/.kube into the container")
     p.add_argument("--unsafe-enable-gcx", action="store_true", help="mount ~/.config/gcx into the container")
@@ -340,6 +343,16 @@ def main():
     if opts.unsafe_enable_docker:
         confirm("--unsafe-enable-docker starts a privileged container, "
                 "and the containers it runs are not restricted like the agent container", skip)
+    host_docker_socket = None
+    if opts.unsafe_host_docker:
+        confirm("--unsafe-host-docker mounts the host Docker socket into the container, "
+                "which gives root access to the host", skip)
+        docker_host = os.environ.get("DOCKER_HOST") or "unix:///var/run/docker.sock"
+        if not docker_host.startswith("unix://"):
+            die(f"--unsafe-host-docker: DOCKER_HOST is not a unix socket: {docker_host}")
+        host_docker_socket = Path(docker_host.removeprefix("unix://"))
+        if not host_docker_socket.is_socket():
+            die(f"--unsafe-host-docker: Docker socket not found: {host_docker_socket}")
     if opts.unsafe_enable_aws:
         confirm("--unsafe-enable-aws mounts ~/.aws into the container", skip)
     if opts.unsafe_enable_kube:
@@ -406,6 +419,8 @@ def main():
         env["XDG_SESSION_TYPE"] = "wayland"
     if opts.unsafe_enable_docker:
         env["DOCKER_HOST"] = f"unix://{DOCKER_RUN_DIR}/docker.sock"
+    if host_docker_socket:
+        env["DOCKER_HOST"] = "unix:///var/run/docker.sock"
 
     # Resolve the final volume list.
     # Priority: defaults < user-provided < workdir. A later entry for the
@@ -444,6 +459,8 @@ def main():
         add_default(HOME / ".config/glab-cli", f"{container_home}/.config/glab-cli", "ro")
     if wayland_socket:
         volumes[str(wayland_socket)] = f"{wayland_socket}:{wayland_socket}:rw"
+    if host_docker_socket:
+        volumes["/var/run/docker.sock"] = f"{host_docker_socket}:/var/run/docker.sock:rw"
     for dest, spec in user_volumes:
         volumes[dest] = spec
     # When launched from $HOME, the workdir is read-only to avoid exposing the

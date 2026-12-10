@@ -13,6 +13,14 @@ HARNESS="${HARNESS:-pi}"
 getent group  "$HOST_GID" >/dev/null || groupadd -g "$HOST_GID" "$HOST_USER"
 getent passwd "$HOST_UID" >/dev/null || useradd  -u "$HOST_UID" -g "$HOST_GID" -s /bin/bash "$HOST_USER" 2>/dev/null
 
+# --unsafe-host-docker: give the host user access to the host Docker socket.
+# runuser resets the supplementary groups, so docker run --group-add has no effect.
+if [[ -S /var/run/docker.sock ]]; then
+    docker_gid=$(stat -c '%g' /var/run/docker.sock)
+    getent group "$docker_gid" >/dev/null || groupadd -g "$docker_gid" docker-host
+    usermod -aG "$(getent group "$docker_gid" | cut -d: -f1)" "$HOST_USER"
+fi
+
 # Docker may have pre-created HOME and bind-mount ancestor directories (root-owned)
 # when setting up bind mounts. Fix ownership on HOME itself and any root-owned
 # stub directories directly beneath it (.local, .local/share, etc.).
