@@ -1,6 +1,6 @@
 # gcx (Grafana CLI): built in its own stage so the Go toolchain stays out of the image
 FROM golang:latest AS gcx
-ARG GCX_VERSION=1.8.0
+ARG GCX_VERSION=1.10.0
 RUN CGO_ENABLED=0 GOBIN=/out go install github.com/grafana/gcx/cmd/gcx@v${GCX_VERSION}
 
 FROM archlinux:latest
