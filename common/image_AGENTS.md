@@ -18,9 +18,9 @@ Docker may be available. When it is enabled, `DOCKER_HOST` is set, and the worki
 - If `DOCKER_HOST` is `unix:///var/run/docker.sock`, the daemon is the host daemon. A bind mount of any path, such as `/tmp`, gets files from the host. The host daemon has root access to the host, so be careful with what you run.
 
 ## Display
-When the user enables it, `WAYLAND_DISPLAY` is set and graphical programs such as `wl-clipboard` and a headed Camoufox can use the host display.
+When the user enables it, `WAYLAND_DISPLAY` is set and graphical programs such as `wl-clipboard` and a headed Chromium can use the host display.
 
 ## Browser
-Camoufox, a Firefox-based browser, is installed with its Node module (`require("camoufox")`). `Camoufox()` returns a Playwright `Browser`. The browser is in `/opt/camoufox`, and `CAMOUFOX_EXECUTABLE_PATH` points to it. Do not run `camoufox fetch`.
+Camoucat, a Firefox-based browser, is installed with its Node module (`require("camoucat")`). `Camoucat()` returns a Playwright `Browser`. The browser is in `/opt/camoucat`, and `CAMOUCAT_EXECUTABLE_PATH` points to it. Do not run `camoucat fetch`.
 
-Chromium is also installed, in `/opt/playwright` (`PLAYWRIGHT_BROWSERS_PATH`). Headless mode is not allowed, so Chromium runs on the host display and needs `WAYLAND_DISPLAY`. Use it with `require("playwright-core").chromium.launch({ headless: false })`, or with the `chromium` command on `PATH`. A headless launch fails. Playwright reports either "chromium: headless mode is not allowed" or a missing headless shell. Do not install the headless shell. Use Camoufox for headless work.
+Chromium is also installed, in `/opt/playwright` (`PLAYWRIGHT_BROWSERS_PATH`). Headless mode is not allowed, so Chromium runs on the host display and needs `WAYLAND_DISPLAY`. Use it with `require("playwright-core").chromium.launch({ headless: false })`, or with the `chromium` command on `PATH`. A headless launch fails. Playwright reports either "chromium: headless mode is not allowed" or a missing headless shell. Do not install the headless shell. Use Camoucat for headless work.

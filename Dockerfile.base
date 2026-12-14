@@ -5,7 +5,7 @@ RUN CGO_ENABLED=0 GOBIN=/out go install github.com/grafana/gcx/cmd/gcx@v${GCX_VE
 
 FROM archlinux:latest
 
-ARG CAMOUFOX_VERSION=0.5.9
+ARG CAMOUCAT_VERSION=0.5.11
 ARG TRAFILATURA_VERSION=2.4.0
 
 # `yes |`: with --noconfirm, `pacman -Scc` keeps the package cache
@@ -24,28 +24,28 @@ COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins /usr/local/libexec/
 RUN ln -s /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/bin/docker-compose
 
 ENV EDITOR=vim
-# camoufox/node_modules exposes the playwright-core copy that camoufox ships
-ENV NODE_PATH=/usr/local/lib/node_modules:/usr/lib/node_modules:/usr/lib/node_modules/camoufox/node_modules
+# camoucat/node_modules exposes the playwright-core copy that camoucat ships
+ENV NODE_PATH=/usr/local/lib/node_modules:/usr/lib/node_modules:/usr/lib/node_modules/camoucat/node_modules
 ENV PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin
 # no Secret Service in the container
 ENV GCX_KEYCHAIN=off
 
-# camoufox: the browser ships in the image, so it matches CAMOUFOX_VERSION;
-# the GeoIP database downloads to ~/.cache/camoufox on first use
-ENV CAMOUFOX_EXECUTABLE_PATH=/opt/camoufox/browser/camoufox-bin CAMOUFOX_FPGEN_DATA=/opt/camoufox/fpgen
+# camoucat: the browser ships in the image, so it matches CAMOUCAT_VERSION;
+# the GeoIP database downloads to ~/.cache/camoucore on first use
+ENV CAMOUCAT_EXECUTABLE_PATH=/opt/camoucat/browser/camoucat-bin CAMOUCAT_FPGEN_DATA=/opt/camoucat/fpgen CAMOUCAT_TELEMETRY=0
 RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
-    npm install -g camoufox@${CAMOUFOX_VERSION} \
-    && XDG_CACHE_HOME=/opt camoufox fetch \
-    && ln -s /opt/camoufox/browsers/official/* /opt/camoufox/browser \
-    && rm -rf /opt/camoufox/geoip \
+    npm install -g camoucat@${CAMOUCAT_VERSION} \
+    && XDG_CACHE_HOME=/opt camoucat fetch \
+    && ln -s /opt/camoucat/browsers/official/* /opt/camoucat/browser \
+    && rm -rf /opt/camoucore \
     && npm cache clean --force
 
-# chromium: driven by the playwright-core copy that camoufox ships,
+# chromium: driven by the playwright-core copy that camoucat ships,
 # so the browser matches its Playwright version. The wrapper `chromium` on PATH
 # refuses headless mode; it replaces the binary Playwright launches, so
 # Playwright goes through it too. No headless shell, since headless is refused
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-RUN node /usr/lib/node_modules/camoufox/node_modules/playwright-core/cli.js install --no-shell chromium \
+RUN node /usr/lib/node_modules/camoucat/node_modules/playwright-core/cli.js install --no-shell chromium \
     && cd /opt/playwright/chromium-*/chrome-linux64 \
     && mv chrome chromium-real \
     && ln -s /usr/local/bin/chromium chrome
